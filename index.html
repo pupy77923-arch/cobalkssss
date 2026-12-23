@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Note Assistant — LKS Cilacap 2027</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ai-bg: #eff6ff;
+      --ai-border: #bfdbfe;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .config-box {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .config-box code {
+      background: #e2e8f0;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: var(--text);
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #cbd5e1;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .status.success { color: var(--success); }
+    .status.error { color: var(--error); }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .notes-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      background: #fafafa;
+    }
+
+    .note-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .note-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .note-content {
+      font-size: 0.98rem;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+    }
+
+    .ai-box {
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .ai-box strong {
+      display: block;
+      color: var(--primary);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart Note Assistant</h1>
+      <p>LKS SMK XXXV Tingkat Kabupaten Cilacap 2027 — Serverless &amp; Generative AI</p>
+    </header>
+
+    <div class="card">
+      <div class="config-box">
+        <span>Endpoint API Gateway:</span>
+        <code id="apiDisplay"></code>
+      </div>
+
+      <form id="noteForm">
+        <label for="noteContent">Tulis Catatan atau Pertanyaan:</label>
+        <textarea
+          id="noteContent"
+          placeholder="Contoh: Jelaskan secara singkat apa itu AWS Lambda dan kelebihannya..."
+          required
+        ></textarea>
+        <div class="btn-row">
+          <span id="statusMsg" class="status"></span>
+          <button type="submit" id="submitBtn">Kirim &amp; Proses AI</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="notes-header">
+        <h2>Daftar Catatan &amp; Ringkasan AI</h2>
+        <button type="button" class="btn-secondary" id="refreshBtn">Muat Ulang</button>
+      </div>
+      <div id="notesList">
+        <div class="empty">Memuat data catatan...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI PESERTA:
+    // Ganti nilai API_BASE_URL di bawah ini dengan Invoke URL API Gateway Anda
+    // (Tanpa garis miring '/' di akhir)
+    // Contoh: https://abc123xyz.execute-api.us-east-1.amazonaws.com/prod
+    // =========================================================================
+    const API_BASE_URL = "https://GANTI-DENGAN-INVOKE-URL-ANDA.execute-api.us-east-1.amazonaws.com/prod";
+
+    const apiDisplay = document.getElementById("apiDisplay");
+    const noteForm = document.getElementById("noteForm");
+    const noteContent = document.getElementById("noteContent");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const notesList = document.getElementById("notesList");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    apiDisplay.textContent = API_BASE_URL;
+
+    function setStatus(message, type = "") {
+      statusMsg.textContent = message;
+      statusMsg.className = "status " + type;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    async function fetchNotes() {
+      notesList.innerHTML = '<div class="empty">Memuat data catatan...</div>';
+      try {
+        const res = await fetch(`${API_BASE_URL}/notes`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        // Mendukung respons berupa array langsung atau objek { notes: [...] } / { items: [...] }
+        const items = Array.isArray(data) ? data : (data.notes || data.items || []);
+
+        if (items.length === 0) {
+          notesList.innerHTML = '<div class="empty">Belum ada catatan yang tersimpan.</div>';
+          return;
+        }
+
+        // Urutkan terbaru di atas jika terdapat timestamp
+        items.sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+
+        notesList.innerHTML = items.map(item => `
+          <div class="note-item">
+            <div class="note-meta">
+              <span>ID: ${escapeHtml(item.note_id || "-")}</span>
+              <span>${escapeHtml(item.timestamp || "")}</span>
+            </div>
+            <div class="note-content">${escapeHtml(item.content)}</div>
+            <div class="ai-box">
+              <strong>Ringkasan / Jawaban AI</strong>
+              <div>${escapeHtml(item.ai_summary || "Tidak ada respons AI.")}</div>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        notesList.innerHTML = `<div class="empty" style="color:#dc2626;">Gagal memuat data dari API (${escapeHtml(err.message)}). Pastikan API_BASE_URL sudah benar dan CORS aktif.</div>`;
+      }
+    }
+
+    noteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const content = noteContent.value.trim();
+      if (!content) return;
+
+      submitBtn.disabled = true;
+      setStatus("Mengirim dan memproses dengan Generative AI...");
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/notes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+
+        noteContent.value = "";
+        setStatus("Catatan berhasil disimpan & notifikasi SNS terkirim!", "success");
+        await fetchNotes();
+      } catch (err) {
+        setStatus("Gagal mengirim catatan: " + err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    refreshBtn.addEventListener("click", fetchNotes);
+
+    // Muat data saat halaman pertama kali dibuka
+    fetchNotes();
+  </script>
+</body>
+</html>
